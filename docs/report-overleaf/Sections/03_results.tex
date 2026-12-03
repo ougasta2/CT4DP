@@ -1,0 +1,109 @@
+\section{Results}
+\subsection{Forecast accuracy}
+The models score the same 8,760 hours in 2023 and 8,784 in 2024.
+Lasso had the lowest 2023 MAE and RMSE, while boosting led on the
+eligible hit rate. Boosting had the lowest 2024 MAE and RMSE and the
+highest eligible hit rate among the five reported configurations
+(Table~\ref{tab:forecast}).
+
+\begin{table}[!t]
+\centering
+\caption{Annual MAE and RMSE (EUR/MWh), and \(\pm5\%\) hits (\%).
+Eligible hours: 7,738 in 2023 and 7,620 in 2024.}
+\label{tab:forecast}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\hline
+& \multicolumn{3}{c}{2023} & \multicolumn{3}{c}{2024}\\
+Model & MAE & RMSE & Hit & MAE & RMSE & Hit\\
+\hline
+Ridge & 18.78 & 26.65 & 20.35 & 18.34 & 29.52 & 17.80\\
+Lasso & 17.91 & 26.14 & 21.85 & 17.84 & 29.35 & 18.75\\
+Forest & 21.00 & 30.50 & 20.65 & 18.98 & 31.56 & 18.31\\
+Boosting & 18.39 & 26.87 & 22.87 & 16.58 & 27.47 & 19.09\\
+MLP & 20.22 & 27.79 & 16.81 & 19.19 & 30.07 & 16.08\\
+\hline
+\end{tabular}
+\end{table}
+
+Lasso and MLP tuning reduced MAE in both years. Forest MAE changed
+by less than 1\% when using the validation-selected leaf size
+(Table~\ref{tab:tuning}). The absolute-loss boosting variant had a
+higher 2024 hit rate than the selected model (20.70\%), after trailing
+it on both 2023 selection metrics.
+
+\begin{table}[!t]
+\centering
+\caption{MAE change from the reference configuration (EUR/MWh).
+Negative values favor the alternative.}
+\label{tab:tuning}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\hline
+Model & Alternative vs.\ reference & 2023 & 2024\\
+\hline
+Lasso & Tuned vs.\ starter & $-2.74$ & $-1.30$\\
+Forest & Leaf 2 vs.\ leaf 5 & $-0.14$ & $-0.07$\\
+Boosting & \(L_2=10\) vs.\ starter & \(+0.27\) & \(+0.07\) \\
+MLP & Tuned vs.\ starter & $-2.24$ & $-1.18$\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Regimes and rule transfer}
+The four-cluster fit had a training Davies--Bouldin index of 1.29.
+Cluster 0 had the highest forecast wind speed and cloud cover
+(24.2 km/h and 78.9\%) and a prior-price evening-minus-morning
+spread of \(-5.6\) EUR/MWh at its centroid.
+The highest prior-price regime had the highest forest large-error
+rate in both years, across 11 days in 2023 and 18 in 2024.
+Its evening-peak split at \(k=5\) retained that ranking.
+Within afternoons, the Ridge rate difference between cluster 0 and
+other clusters was \(-2.12\) percentage points (95\% block interval
+\([-8.33,3.50]\)).
+For Ridge, the 2023-to-2024 lift went from 2.18 to 1.88 for autumn
+evenings and from 1.61 to 1.02 for cluster-0 afternoons. The 2024
+Ridge large-error rate was 16.8\% on autumn evenings versus 9.8\%
+on other evenings, a difference of 7.1 percentage points (95\% block interval
+\([1.1,13.6]\)).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/rule_transfer.pdf}
+\caption{2024 lift for two antecedents selected on 2023 Ridge errors.
+Each model uses its own frozen 2023 large-error threshold. Lift 1
+denotes the model's annual large-error rate.}
+\label{fig:rule-transfer}
+\end{figure}
+
+Across all five models, autumn-evening lift was 1.77--2.54 and
+cluster-0 afternoon lift was 0.86--1.02 (Fig.~\ref{fig:rule-transfer}).
+The same qualitative pattern held at the common Ridge threshold
+of 40.54 EUR/MWh. Table~\ref{tab:rule-rates} gives event counts
+that place the Ridge and boosting lift values in context.
+For boosting, autumn-evening lift (2.19) exceeded autumn alone
+(1.55) and evening alone (1.40). Its highest-lift rules mined
+separately on 2023 boosting errors fell to 0.75 and 0.97 in 2024.
+In the downstream ensemble check, a 2023 inverse-MAE global blend
+reached 2024 MAE 16.64 EUR/MWh and the highest eligible hit rate
+(19.96\%), while cluster-specific weighting changed MAE by only
+\(-0.008\) EUR/MWh (95\% seven-day block interval \([-0.018,0.001]\)),
+still trailing standalone boosting on MAE (16.58).
+
+\begin{table}[!t]
+\centering
+\caption{2024 large-error counts at model-specific thresholds.
+The hours column gives the common denominator.}
+\label{tab:rule-rates}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\hline
+Condition & Hours & Ridge & Boosting\\
+\hline
+All hours & 8,784 & 787 & 551\\
+Autumn evenings & 546 & 92 & 75\\
+Cluster-0 afternoons & 786 & 72 & 45\\
+Other afternoons & 1,410 & 159 & 140\\
+\hline
+\end{tabular}
+\end{table}

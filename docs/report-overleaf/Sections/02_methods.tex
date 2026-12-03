@@ -1,0 +1,76 @@
+\section{Data and Methods}
+\subsection{Data and benchmark}
+The snapshot contains 2,185 usable Copenhagen delivery days from
+2019--2024. We collected five-area electricity prices (DK1, DK2,
+DE-LU, NL, and SE4) \cite{energinet,energycharts} and JMA temperature,
+wind speed, and cloud cover forecasts from Open-Meteo's
+\texttt{previous\_day2} archive \cite{openmeteo} via public APIs. We
+target 10:00 Copenhagen time on the preceding day; auditing historical
+release times excluded official next-day renewable forecasts published
+at 18:00, and we use 48- and 168-hour price lags to prevent
+daylight-saving leakage. Historical release times and revisions remain
+partly audited. The 24-hour training curves interpolate
+the missing spring hour and average the repeated autumn hour. UTC
+scoring retains all 23 or 25 observations on transition days.
+
+We refit all five models monthly on available days from 8 January 2019
+through the preceding month. The January 2023 and January 2024 fits
+used 1,454 and 1,819 days, respectively. We report MAE and RMSE in
+EUR/MWh, plus the percentage of predictions within
+\(\pm5\%\) of actual prices among hours with \(|\mathrm{actual}|\geq20\)
+EUR/MWh.
+All five estimators come from scikit-learn \cite{pedregosa2011}; we
+wrote the monthly refitting and scoring, the Apriori core, and the
+moving-block and Newey--West interval code.
+
+\subsection{Forecast models}
+Ridge uses fixed \(\alpha=100\). Lasso fits one model per hour,
+selecting \(\alpha=0.3\) by rolling 2023 RMSE with a 10,000-iteration
+limit. Both scale inputs within each training window. The 100-tree
+Random Forest predicts a 24-hour curve with a minimum leaf size of
+five. Leaf size two won on 2022 MAE; we kept five after seeing that two improved 2023--2024 MAE by under 1\%. Histogram Gradient Boosting fits one estimator per hour
+\cite{friedman2001,pedregosa2011}. Its starter uses 60 trees, a
+learning rate of 0.08, 15 leaves, at least 30 samples per leaf, and
+\(L_2=1\). It led three alternatives (7 leaves, \(L_2=10\), absolute-error loss) on 2023 MAE and hit count.
+The MLP predicts all 24 hours jointly \cite{lago2021,goodfellow2016}.
+Its starter uses layers (80, 40), \(\alpha=1\) and 400 iterations;
+rolling 2023 RMSE selected one 40-unit ReLU layer and
+\(\alpha=10\), with an 800-iteration cap, in-window scaling and no
+random-split early stopping.
+
+\subsection{K-means regimes}
+Each day is described by the previous DK1 price mean, standard deviation,
+and evening-minus-morning spread, plus the mean forecast temperature,
+wind speed, and cloud cover. We fit the scaler and K-means on 1,454
+pre-2023 days and freeze them for 2023--2024 \cite{clustering}.
+Across \(k=2,\ldots,8\), we considered the
+Davies--Bouldin index, smallest cluster size, and interpretability.
+We kept \(k=4\), whose smallest training cluster was 12.9\% of days,
+compared with 6.2\% for \(k=5\).
+
+\subsection{Apriori and rule transfer}
+An hourly basket contains season, six-hour time band, and market regime.
+We implement Apriori \cite{apriori} ourselves (self-join, subset
+pruning, and exact vertical counting) and use it to mine antecedents
+supported by at least 5\% of 2023 hours and matching at least 20 large
+Ridge errors.
+A large error exceeds the 2023 absolute-error 90th percentile.
+Lift is the ratio of the matching-hour event rate to the annual rate.
+We retain the highest-lift calendar-only and cluster-containing
+antecedents, breaking ties by
+support and item order. We apply both antecedents unchanged in 2024,
+using each model's fixed 2023 threshold. We also check a common Ridge
+threshold for all models.
+
+For Ridge, we compare cluster 0 with other regimes within afternoons
+and autumn evenings with evenings in other seasons. Our out-of-course
+additions combine the five multi-horizon forecasting models with a
+moving-block bootstrap that resamples contiguous seven-day blocks of
+2024 delivery days (5,000 draws). Resampling whole weeks keeps the
+correlation between errors on neighbouring days, which an ordinary
+bootstrap of single hours would break. Each draw uses the same blocks
+for both groups and keeps their hourly observations together within
+each day. The 95\% percentile intervals condition on the fixed rules
+and threshold. As a downstream check on regime utility, we also compare
+2023 inverse-MAE global blending against cluster-specific blending in
+2024.

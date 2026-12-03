@@ -1,0 +1,70 @@
+\section{Discussion}
+\subsection{What the model comparison shows}
+The ranking depends on which errors matter. From 2023 to 2024, Ridge's MAE fell while its RMSE rose and its eligible hits fell, consistent
+with larger misses contributing more to the squared-error metric.
+Boosting led the annual comparison in 2024, yet Ridge was more
+accurate on negative-price hours (MAE 31.56 versus 35.30 EUR/MWh in 2023 and 19.43 versus 20.69 in 2024). Many prices near zero are excluded
+from the relative hit metric, so a higher hit rate offers limited
+evidence about performance there. A user concerned with negative prices
+would need the corresponding subgroup scores when choosing a model.
+
+Lasso retained about 77 of 604 inputs per hour model in the pre-2023
+fit. Its gains came with more training time, about 140 seconds for
+24 refits against 3 seconds for Ridge on the same laptop. Since
+price lags can be correlated, sparse coefficients are useful for
+prediction and give limited evidence about the importance of any
+single lag. MLP tuning improved on its starter in both years. Against
+Ridge the gap depends on the year: the tuned MLP was 1.44 EUR/MWh
+worse in 2023 (95\% seven-day block interval \([0.64,2.21]\)) but
+0.85 worse in 2024 (\([-0.04,1.75]\)), so the 2024 difference is
+inconclusive. What remains concentrates overnight and late evening
+(Fig.~\ref{fig:mlp-hourly}). Longer budgets changed neither starter. It costs about 110 seconds for 24 refits against 3 seconds for Ridge,
+and it remains behind on negative-price hours (33.7 versus 31.6
+EUR/MWh in 2023, 24.4 versus 19.4 in 2024).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/fig_mlp_hourly.pdf}
+\caption{MAE by local delivery hour, 2023--2024, for the frozen Ridge
+baseline and the tuned MLP. The shaded hours (00--05 and 21--23) carry
+most of the remaining MLP gap: \(+2.0\) against \(+0.6\) EUR/MWh in
+07--19.}
+\label{fig:mlp-hourly}
+\end{figure}
+
+
+\subsection{Transfer of calendar and regime rules}
+Autumn-evening enrichment persisted across linear, tree-based, and
+neural forecasts. Lasso and Ridge had highly correlated hourly
+errors (0.98), so their agreement is closely related. Transfer to
+the other model families broadens the evidence, although all five
+models share the same inputs and delivery hours. Lift compares
+relative enrichment: boosting recorded fewer autumn-evening
+events than Ridge under its own threshold and still had higher lift
+because its annual event rate was lower. The common-threshold
+comparison provides a check on this dependence.
+
+Autumn evenings remained elevated against evenings in other seasons.
+For the windy, cloudy regime, the Ridge interval spans both lower
+and higher afternoon rates. Season can still differ between
+groups, and the data give little basis for using cluster 0 as a
+warning flag. Consistent with this, conditioning ensemble weights on
+K-means regimes yielded negligible 2024 MAE gain over global weights.
+The Davies--Bouldin score characterizes
+separation in input space. A well-separated regime can still have
+an imprecise forecast-error estimate when it covers few days.
+The highest prior-price regime illustrates the trade-off: it
+contained difficult hours for forest and boosting, yet its
+frequency fell below the 5\% support requirement. Lowering support
+would admit rarer patterns and increase the need for separate
+validation.
+
+\subsection{What a later evaluation would test}
+Both years informed earlier work, and the block interval is
+conditional on the rules and thresholds selected. Uncertain
+historical release times also limit claims about the operational
+10:00 cutoff. A prospective evaluation could freeze the rules,
+archive the inputs available at issue time, and measure how many
+errors the autumn-evening flag catches at a given alert volume.
+This would test usefulness under later market conditions and
+show whether calendar enrichment persists across another cycle.
