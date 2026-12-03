@@ -1,12 +1,17 @@
-\section{Individual Contributions}
-\textbf{Naoto Ogawa} led the project, defined its research direction and
-evaluation protocol, coordinated model assignments, and reviewed team
-pull requests on GitHub. He assembled five market price series and archived
-weather forecasts, aligned them to Copenhagen delivery days, and specified
-the issue time and daylight-saving treatment. He implemented Ridge and
-the shared monthly benchmark, reproduced the baseline from the distributed
-snapshot, and integrated aligned forecasts and K-means labels for the
-cross-model analysis of Apriori rules.
+\section*{Appendix: Individual Contributions}
+\textbf{Naoto Ogawa (s261788)} led the project, defined the research
+questions and evaluation protocol, coordinated model assignments, and
+reviewed and verified team pull requests on GitHub. He collected and
+cleaned the five-area electricity price series and Open-Meteo archived
+weather forecasts via APIs, aligned them to Copenhagen delivery days
+with daylight-saving handling, and audited release-time cutoffs to
+prevent leakage. He implemented the Ridge baseline, the shared monthly
+refitting and scoring harness, the from-scratch Apriori core, and the
+reproducibility tests with pinned dependencies. Finally, he built the
+self-contained postprocessing pipeline and appendix notebook integrating
+all five models and K-means labels, ran the cross-model rule-transfer,
+block-bootstrap, and regime-weighted ensemble analyses, and led the
+structure, figures, and final editing of the report.
 
 \textbf{Xingjie Huang} implemented Lasso and selected its regularization
 by rolling 2023 RMSE. He checked convergence and investigated sparsity,
@@ -14,12 +19,14 @@ retained features, negative-price errors, and runtime relative to
 Ridge. He wrote the Lasso notebook and report sections, supplied
 aligned predictions, and revised the full report for consistency.
 
-\textbf{Cheong Shao Hong Justin} ran the Random Forest
-benchmark and evaluated leaf sizes on 2022 data. He compared
-cluster sizes and Davies--Bouldin scores for alternative values of
-\(k\), tested how forest errors changed across \(k=4\) and \(k=5\),
-and supplied regime labels for Apriori. He wrote the forest and
-clustering notebook and report sections.
+\textbf{Cheong Shao Hong Justin} ran the Random Forest benchmark and
+evaluated leaf sizes on 2022 data. He compared cluster sizes and
+Davies--Bouldin scores across values of \(k\), compared forest errors
+by cluster at \(k=4\) and \(k=5\), and supplied cluster labels for
+Apriori. Random Forest, K-means, and Davies--Bouldin used scikit-learn;
+he wrote the experiment code in his notebook and a pandas/NumPy script
+for errors by cluster. He wrote the forest and clustering notebook and
+report sections.
 
 \textbf{Fu Nukunu Philip} benchmarked gradient boosting and three
 one-setting variants, reran the comparison with pinned dependencies,
@@ -28,8 +35,9 @@ evaluated the afternoon contrast with day blocks and wrote the
 experiment, summary, and rule-scoring scripts, the notebook,
 and the boosting report sections.
 
-\textbf{Jingruo Xu} benchmarked the MLP starter and built the rolling
-validation harness. She tuned width, penalty, and iteration budget on
-2023 months, checked sensitivity to the convergence warning, and
-compared the tuned forecasts with Ridge by month and clock hour.
-She wrote the MLP notebook, scripts, and report sections.
+\textbf{Jingruo Xu} benchmarked the scikit-learn MLP starter and built the
+rolling validation harness, including the
+moving-block and Newey--West interval code. She tuned width, penalty and
+iteration budget on 2023 months, checked the convergence warning, and
+compared the tuned forecasts with Ridge by month and clock hour. She wrote
+the MLP notebook and report sections.
